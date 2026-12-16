@@ -102,6 +102,20 @@ export default function Room() {
     }
   };
 
+  const handleDelete = async (id) => {
+  if (!adminKey) return;
+
+  if (!window.confirm("Delete this feedback permanently?")) return;
+
+  try {
+    await api.deleteFeedback(roomCode, id, adminKey);
+    setFeeds((prev) => prev.filter((f) => f.id !== id));
+    toast.success("Feedback deleted");
+  } catch (err) {
+    toast.error(err.message || "Couldn't delete feedback");
+  }
+};
+
   const handleCloseRoom = async () => {
   if (!adminKey) {
     toast.error("Only the room admin can end this meeting.");
