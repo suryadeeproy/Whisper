@@ -2,7 +2,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import toast from "react-hot-toast";
-import { Share2, Loader2, Lock, TrendingUp, Clock, ArrowLeft } from "lucide-react";
+import {
+  Share2,
+  Loader2,
+  Lock,
+  TrendingUp,
+  Clock,
+  ArrowLeft,
+  XCircle
+} from "lucide-react";
 
 import Navbar from "../components/Navbar.jsx";
 import CategoryPicker from "../components/CategoryPicker.jsx";
@@ -94,17 +102,31 @@ export default function Room() {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!adminKey) return;
-    if (!window.confirm("Delete this feedback permanently?")) return;
-    try {
-      await api.deleteFeedback(roomCode, id, adminKey);
-      setFeeds((prev) => prev.filter((f) => f.id !== id));
-      toast.success("Feedback deleted");
-    } catch (err) {
-      toast.error(err.message || "Couldn't delete feedback");
-    }
-  };
+  const handleCloseRoom = async () => {
+  if (!adminKey) {
+    toast.error("Only the room admin can end this meeting.");
+    return;
+  }
+
+  const confirmed = window.confirm(
+    "Are you sure you want to end this meeting? No new feedback will be accepted."
+  );
+
+  if (!confirmed) return;
+
+  try {
+    await api.closeRoom(roomCode, adminKey);
+
+    setRoom((previousRoom) => ({
+      ...previousRoom,
+      isActive: false,
+    }));
+
+    toast.success("Meeting ended successfully.");
+  } catch (err) {
+    toast.error(err.message || "Could not end the meeting.");
+  }
+};
 
   if (notFound) {
     return (
@@ -124,12 +146,30 @@ export default function Room() {
   return (
     <div className="page">
       <Navbar
-        right={
-          <button className="btn btn-secondary btn-sm" onClick={() => setShareOpen(true)}>
-            <Share2 size={15} /> Share
-          </button>
-        }
-      />
+  right={
+    <>
+      {isAdmin && room?.isActive && (
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          onClick={handleCloseRoom}
+        >
+          <XCircle size={15} />
+          End Meeting
+        </button>
+      )}
+
+      <button
+        type="button"
+        className="btn btn-secondary btn-sm"
+        onClick={() => setShareOpen(true)}
+      >
+        <Share2 size={15} />
+        Share
+      </button>
+    </>
+  }
+/>
 
       <div className="room-header">
         <div>
@@ -143,16 +183,31 @@ export default function Room() {
           </div>
           {room?.description && <p className="room-desc">{room.description}</p>}
           <div className="room-meta">
-            <span className="live-dot" /> Live
-            <span className="dot-sep">•</span>
-            Room code <strong>{roomCode}</strong>
-          </div>
+  {room?.isActive === false ? (
+    <strong>Meeting Ended</strong>
+  ) : (
+    <>
+      <span className="live-dot" /> Live
+    </>
+  )}
+
+  <span className="dot-sep">•</span>
+  Room code <strong>{roomCode}</strong>
+</div>
         </div>
       </div>
 
       <div className="room-grid">
         <div className="room-main">
-          <form className="panel-card" onSubmit={handleSubmit}>
+          {room?.isActive === false ? (
+  <div className="panel-card">
+    <h2>Meeting Ended</h2>
+    <p>
+      This room is now closed. New feedback is no longer accepted.
+    </p>
+  </div>
+) : (
+  <form className="panel-card" onSubmit={handleSubmit}>
             <h2>Share your feedback</h2>
             <CategoryPicker value={category} onChange={setCategory} />
             <textarea
@@ -178,6 +233,7 @@ export default function Room() {
               )}
             </button>
           </form>
+)}
 
           <div className="feed-header">
             <h2>{feeds.length} response{feeds.length === 1 ? "" : "s"}</h2>
