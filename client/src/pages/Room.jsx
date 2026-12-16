@@ -18,6 +18,10 @@ import FeedbackCard from "../components/FeedbackCard.jsx";
 import StatsPanel from "../components/StatsPanel.jsx";
 import ShareModal from "../components/ShareModal.jsx";
 import api from "../utils/api.js";
+import {
+  downloadFeedbackPDF,
+  downloadFeedbackExcel
+} from "../utils/reportGenerator.js";
 import { getAdminKey, getUpvoted, addUpvoted } from "../utils/storage.js";
 
 const POLL_INTERVAL_MS = 4000;
@@ -70,6 +74,10 @@ export default function Room() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (room?.isActive === false) {
+  toast.error("This meeting has already ended.");
+  return;
+}
     const trimmed = message.trim();
     if (!trimmed) {
       toast.error("Write something before submitting");
@@ -140,6 +148,50 @@ export default function Room() {
   } catch (err) {
     toast.error(err.message || "Could not end the meeting.");
   }
+};
+
+const handleDownloadPDF = () => {
+  if (!isAdmin) {
+    toast.error("Only the admin can download the report.");
+    return;
+  }
+
+  if (room?.isActive !== false) {
+    toast.error("End the meeting first.");
+    return;
+  }
+
+  try {
+    downloadFeedbackPDF(
+      { ...room, code: roomCode },
+      feeds,
+      stats
+    );
+
+    toast.success("PDF report downloaded successfully.");
+  } catch (err) {
+    console.error("PDF generation error:", err);
+    toast.error("Could not generate PDF report.");
+  }
+};
+
+const handleDownloadExcel = () => {
+  try {
+    downloadFeedbackExcel(
+      { ...room, code: roomCode },
+      feeds,
+      stats
+    );
+
+    toast.success("Excel report downloaded successfully.");
+  } catch (err) {
+    console.error("Excel generation error:", err);
+    toast.error("Could not generate Excel report.");
+  }
+};
+
+const handleGoHome = () => {
+  navigate("/");
 };
 
   if (notFound) {
@@ -213,12 +265,66 @@ export default function Room() {
 
       <div className="room-grid">
         <div className="room-main">
-          {room?.isActive === false ? (
-  <div className="panel-card">
-    <h2>Meeting Ended</h2>
-    <p>
-      This room is now closed. New feedback is no longer accepted.
-    </p>
+       {room?.isActive === false ? (
+  <div className="panel-card meeting-ended-panel">
+
+    <div className="meeting-ended-content">
+      <XCircle size={42} />
+
+      <h2>Meeting Successfully Ended</h2>
+
+      <p>
+        This meeting has been closed by the administrator.
+        No new feedback can be submitted.
+      </p>
+
+      <p>
+        Total feedback received: <strong>{feeds.length}</strong>
+      </p>
+    </div>
+
+    {isAdmin ? (
+      <div className="meeting-ended-actions">
+
+        <button
+          type="button"
+          className="btn btn-primary btn-block"
+          onClick={handleDownloadPDF}
+        >
+          Download PDF Report
+        </button>
+
+        <button
+          type="button"
+          className="btn btn-secondary btn-block"
+          onClick={handleDownloadExcel}
+        >
+          Download Excel Report
+        </button>
+
+        <button
+          type="button"
+          className="btn btn-secondary btn-block"
+          onClick={handleGoHome}
+        >
+          Create Another Meeting
+        </button>
+
+      </div>
+    ) : (
+      <div className="meeting-ended-actions">
+
+        <button
+          type="button"
+          className="btn btn-primary btn-block"
+          onClick={handleGoHome}
+        >
+          Back to Home
+        </button>
+
+      </div>
+    )}
+
   </div>
 ) : (
   <form className="panel-card" onSubmit={handleSubmit}>
