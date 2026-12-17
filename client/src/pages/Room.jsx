@@ -213,7 +213,8 @@ const handleGoHome = () => {
     <div className="page">
       <Navbar
   right={
-    <>
+    <div className="room-nav-actions">
+
       {isAdmin && room?.isActive && (
         <button
           type="button"
@@ -221,7 +222,7 @@ const handleGoHome = () => {
           onClick={handleCloseRoom}
         >
           <XCircle size={15} />
-          End Meeting
+          <span>End Meeting</span>
         </button>
       )}
 
@@ -231,9 +232,10 @@ const handleGoHome = () => {
         onClick={() => setShareOpen(true)}
       >
         <Share2 size={15} />
-        Share
+        <span>Share</span>
       </button>
-    </>
+
+    </div>
   }
 />
 

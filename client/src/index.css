@@ -956,3 +956,33 @@ textarea {
   width: 100%;
   min-height: 45px;
 }
+
+.room-nav-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.room-nav-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .room-nav-actions {
+    gap: 6px;
+  }
+
+  .room-nav-actions button {
+    padding: 8px 9px;
+    font-size: 12px;
+    white-space: nowrap;
+    min-height: 40px;
+  }
+}
