@@ -194,6 +194,17 @@ const handleGoHome = () => {
   navigate("/");
 };
 
+const handleLeaveMeeting = () => {
+  const confirmed = window.confirm(
+    "Are you sure you want to leave this meeting?"
+  );
+
+  if (!confirmed) return;
+
+  navigate("/");
+  toast.success("You have left the meeting.");
+};
+
   if (notFound) {
     return (
       <div className="page">
@@ -223,6 +234,17 @@ const handleGoHome = () => {
         >
           <XCircle size={15} />
           <span>End Meeting</span>
+        </button>
+      )}
+
+      {!isAdmin && room?.isActive && (
+        <button
+          type="button"
+          className="btn btn-leave-meeting btn-sm"
+          onClick={handleLeaveMeeting}
+        >
+          <ArrowLeft size={15} />
+          <span>Leave Meeting</span>
         </button>
       )}
 
